@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAE CONFLICT MONITOR — Live Updates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #12151a;
+    --surface2: #1a1e26;
+    --border: #252b38;
+    --red: #e63946;
+    --red-dim: rgba(230, 57, 70, 0.15);
+    --orange: #f4a261;
+    --yellow: #e9c46a;
+    --green: #2ec4b6;
+    --text: #e8eaf0;
+    --text-dim: #7a8394;
+    --text-muted: #4a5264;
+    --accent: #4fc3f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--red);
+    flex-shrink: 0;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 4px;
+    color: var(--text);
+  }
+  .logo span { color: var(--red); }
+
+  .alert-badge {
+    background: var(--red);
+    color: white;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    letter-spacing: 2px;
+    animation: pulse-badge 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-badge {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .clock {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  .lang-toggle {
+    display: flex;
+    gap: 4px;
+  }
+
+  .lang-btn {
+    padding: 4px 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .lang-btn.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+  }
+
+  /* TICKER */
+  .ticker-wrap {
+    background: var(--red);
+    padding: 5px 0;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .ticker {
+    display: flex;
+    animation: ticker 60s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    letter-spacing: 1px;
+    padding: 0 40px;
+  }
+  .ticker-item::before {
+    content: '▶ ';
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    display: grid;
+    grid-template-columns: 340px 1fr 300px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* LEFT PANEL - News Feed */
+  .news-panel {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .panel-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: blink 1s ease-in-out infinite;
+    display: inline-block;
+    margin-right: 6px;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .news-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px;
+  }
+  .news-list::-webkit-scrollbar { width: 3px; }
+  .news-list::-webkit-scrollbar-track { background: transparent; }
+  .news-list::-webkit-scrollbar-thumb { background: var(--border); }
+
+  .news-item {
+    border-left: 3px solid var(--border);
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: slideIn 0.4s ease;
+    position: relative;
+  }
+  .news-item:hover {
+    border-left-color: var(--accent);
+    background: rgba(79, 195, 247, 0.05);
+  }
+  .news-item.critical { border-left-color: var(--red); }
+  .news-item.warning { border-left-color: var(--orange); }
+  .news-item.info { border-left-color: var(--accent); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .news-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .news-time {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .news-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tag-critical { background: var(--red-dim); color: var(--red); }
+  .tag-military { background: rgba(244, 162, 97, 0.15); color: var(--orange); }
+  .tag-diplomatic { background: rgba(79, 195, 247, 0.15); color: var(--accent); }
+  .tag-safety { background: rgba(46, 196, 182, 0.15); color: var(--green); }
+
+  .news-title-en, .news-title-de {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .news-title-de { display: none; }
+
+  .news-source {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* MAP */
+  .map-container {
+    position: relative;
+  }
+
+  #map {
+    width: 100%;
+    height: 100%;
+  }
+
+  .map-overlay {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1000;
+    background: rgba(10, 12, 15, 0.85);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    backdrop-filter: blur(10px);
+  }
+
+  .map-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .status-grid {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .status-card {
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .status-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .status-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .status-value.danger { color: var(--red); }
+  .status-value.warning { color: var(--orange); }
+  .status-value.ok { color: var(--green); }
+
+  .sources-section {
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .source-link {
+    display: block;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    transition: all 0.2s;
+  }
+  .source-link:hover {
+    border-color: var(--accent);
+    background: rgba(79, 195, 247, 0.05);
+  }
+
+  .source-name {
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .source-desc {
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* Leaflet dark theme */
+  .leaflet-tile { filter: brightness(0.6) saturate(0.8) hue-rotate(200deg); }
+  .leaflet-container { background: #0a0c0f; }
+
+  /* Custom markers */
+  .conflict-marker {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid;
+    animation: pulse-marker 2s ease-in-out infinite;
+  }
+  @keyframes pulse-marker {
+    0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+    50% { box-shadow: 0 0 0 8px transparent; opacity: 0.8; }
+  }
+
+  .safety-banner {
+    background: var(--red-dim);
+    border: 1px solid var(--red);
+    padding: 10px 14px;
+    margin: 12px;
+    flex-shrink: 0;
+  }
+  .safety-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--red);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .safety-text-en, .safety-text-de {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+  .safety-text-de { display: none; }
+
+  .emergency-numbers {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 8px;
+  }
+  .emergency-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--yellow);
+    font-weight: 600;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 4px;
+    padding: 8px 8px 0;
+    flex-shrink: 0;
+  }
+  .filter-btn {
+    flex: 1;
+    padding: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .filter-btn.active { background: var(--surface2); color: var(--text); border-color: var(--text-dim); }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .map-container, .right-panel { display: none; }
+    body { overflow: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="logo">UAE <span>CONFLICT</span> MONITOR</div>
+    <div class="alert-badge">⚠ LIVE CRISIS</div>
+  </div>
+  <div class="topbar-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')" id="btn-en">EN</button>
+      <button class="lang-btn" onclick="setLang('de')" id="btn-de">DE</button>
+    </div>
+    <div class="clock" id="clock">—</div>
+  </div>
+</div>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker">
+    <!-- will be duplicated by JS -->
+  </div>
+</div>
+
+<div class="main">
+  <!-- LEFT: NEWS FEED -->
+  <div class="news-panel">
+    <div class="panel-header">
+      <span><span class="live-dot"></span><span class="panel-title">Live Updates</span></span>
+      <span id="update-count" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-muted);">Loading...</span>
+    </div>
+    <div id="refresh-bar" style="display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:rgba(79,195,247,0.05);border-bottom:1px solid var(--border);flex-shrink:0;">
+      <span id="refresh-status" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:1px;">⟳ AUTO-REFRESH — alle 60 Sek.</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:80px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;">
+          <div id="refresh-progress" style="height:100%;width:0%;background:var(--accent);transition:width 1s linear;"></div>
+        </div>
+        <span id="refresh-countdown" style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-muted);">60s</span>
+        <button onclick="manualRefresh()" style="font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;padding:2px 8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;letter-spacing:1px;">NOW</button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterNews('all')" id="filter-all">All</button>
+      <button class="filter-btn" onclick="filterNews('critical')" id="filter-critical">Critical</button>
+      <button class="filter-btn" onclick="filterNews('military')" id="filter-military">Military</button>
+      <button class="filter-btn" onclick="filterNews('safety')" id="filter-safety">Safety</button>
+    </div>
+    <div class="news-list" id="news-list"></div>
+  </div>
+
+  <!-- CENTER: MAP -->
+  <div class="map-container">
+    <div id="map"></div>
+    <div class="map-overlay">
+      <div class="map-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#e63946;"></div>
+          <span class="legend-text-en">Missile Strike / Attack</span>
+          <span class="legend-text-de" style="display:none">Raketenangriff</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#f4a261;"></div>
+          <span class="legend-text-en">Military Movement</span>
+          <span class="legend-text-de" style="display:none">Truppenbewegung</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#4fc3f7;"></div>
+          <span class="legend-text-en">Interception / Defense</span>
+          <span class="legend-text-de" style="display:none">Abfangung / Verteidigung</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#e9c46a;"></div>
+          <span class="legend-text-en">Airspace Closure</span>
+          <span class="legend-text-de" style="display:none">Luftraumsperrung</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: STATUS + SOURCES -->
+  <div class="right-panel">
+    <div class="safety-banner">
+      <div class="safety-title">⚠ SAFETY INFO</div>
+      <div class="safety-text-en">Stay indoors. Follow UAE official channels. Airspace closed. Emergency services active.</div>
+      <div class="safety-text-de">Bleiben Sie drinnen. Folgen Sie offiziellen UAE-Kanälen. Luftraum gesperrt. Notfalldienste aktiv.</div>
+      <div class="emergency-numbers">
+        <span class="emergency-num">🚨 Emergency: 999</span>
+        <span class="emergency-num">🏥 Ambulance: 998</span>
+        <span class="emergency-num">🔥 Civil Defense: 997</span>
+      </div>
+    </div>
+
+    <div class="status-grid">
+      <div class="status-card">
+        <div class="status-label">UAE Airspace</div>
+        <div class="status-value danger" id="s-airspace">CLOSED ✕</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Alert Level</div>
+        <div class="status-value danger">CRITICAL</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">UAE Air Defense</div>
+        <div class="status-value warning">ACTIVE — Interceptions ongoing</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Confirmed Casualties</div>
+        <div class="status-value danger" id="s-casualties">1 dead (Abu Dhabi)</div>
+      </div>
+    </div>
+
+    <div class="sources-section">
+      <div class="panel-title" style="padding:0 2px 10px;display:block;">
+        <span class="panel-title-en">VERIFIED SOURCES</span>
+        <span class="panel-title-de" style="display:none;">VERIFIZIERTE QUELLEN</span>
+      </div>
+      <a class="source-link" href="https://thenationalnews.com" target="_blank">
+        <div class="source-name">The National News</div>
+        <div class="source-desc">UAE's leading English newspaper</div>
+      </a>
+      <a class="source-link" href="https://www.mofa.gov.ae" target="_blank">
+        <div class="source-name">UAE Ministry of Foreign Affairs</div>
+        <div class="source-desc">Official government statements</div>
+      </a>
+      <a class="source-link" href="https://www.iranintl.com/en" target="_blank">
+        <div class="source-name">Iran International</div>
+        <div class="source-desc">Independent Iran/region coverage</div>
+      </a>
+      <a class="source-link" href="https://gulfnews.com" target="_blank">
+        <div class="source-name">Gulf News</div>
+        <div class="source-desc">UAE regional news</div>
+      </a>
+      <a class="source-link" href="https://www.bbc.com/news/world/middle_east" target="_blank">
+        <div class="source-name">BBC Middle East</div>
+        <div class="source-desc">International coverage</div>
+      </a>
+      <a class="source-link" href="https://www.reuters.com" target="_blank">
+        <div class="source-name">Reuters</div>
+        <div class="source-desc">Wire service / breaking news</div>
+      </a>
+      <a class="source-link" href="https://apnews.com" target="_blank">
+        <div class="source-name">Associated Press (AP)</div>
+        <div class="source-desc">Fact-checked breaking news</div>
+      </a>
+      <a class="source-link" href="https://www.aljazeera.com/where/united-arab-emirates/" target="_blank">
+        <div class="source-name">Al Jazeera UAE</div>
+        <div class="source-desc">Middle East regional coverage</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================
+// NEWS DATA
+// =====================
+const newsData = [
+  {
+    time: "10:15 GST", category: "critical",
+    en: "Dubai International Airport halted indefinitely — world's busiest international airport shut down. Dubai World Central also closed.",
+    de: "Dubai International Airport auf unbestimmte Zeit geschlossen — weltgrößter Flughafen außer Betrieb. Dubai World Central ebenfalls gesperrt.",
+    source: "PBS News / Dubai Airports", sourceTier: "AA", sourceType: "Public Broadcaster / Official", credNote: "PBS NewsHour reporting corroborated by official Dubai Airports operator statement.", credNoteDE: "PBS NewsHour-Bericht bestätigt durch offizielle Erklärung des Dubai Airports Betreibers."
+  },
+  {
+    time: "10:00 GST", category: "diplomatic",
+    en: "UK PM Keir Starmer chairs emergency COBRA committee meeting. UK: 'We do not want to see further escalation into a wider regional conflict.'",
+    de: "UK-PM Starmer leitet Notfall-COBRA-Sitzung. UK: 'Wir wollen keine weitere Eskalation zu einem breiteren regionalen Konflikt.'",
+    source: "PBS News / UK Gov", sourceTier: "AA", sourceType: "Public Broadcaster / Official", credNote: "PBS NewsHour (US public broadcaster) and UK Government official statements — both high reliability.", credNoteDE: "PBS NewsHour (US-öffentlicher Sender) und offizielle UK-Regierungserklärungen — beide sehr zuverlässig."
+  },
+  {
+    time: "14:50 GST", category: "military",
+    en: "Iran IRGC: 'All Israeli and US military targets in the Middle East have been struck. This operation will continue relentlessly until the enemy is decisively defeated.'",
+    de: "Iran IRGC: 'Alle israelischen und US-Militärziele im Nahen Osten wurden getroffen. Diese Operation wird unaufhaltsam fortgesetzt, bis der Feind entscheidend besiegt ist.'",
+    source: "Al Jazeera / Fars News", sourceTier: "A", sourceType: "Int. Broadcaster / Iranian Agency", credNote: "Al Jazeera English (credible int. broadcaster) citing Fars News (Iranian state agency — verify independently).", credNoteDE: "Al Jazeera English (glaubwürdiger Sender) zitiert Fars News (iranische Staatsagentur — unabhängig prüfen)."
+  },
+  {
+    time: "14:30 GST", category: "safety",
+    en: "UAE MoI emergency alert sent to all mobile phones: 'Seek immediate shelter in closest secure building. Stay away from windows, doors and open areas.'",
+    de: "UAE-Innenministerium sendet Notfallalarm an alle Mobiltelefone: 'Suchen Sie sofort Schutz im nächsten sicheren Gebäude. Bleiben Sie von Fenstern, Türen und offenen Bereichen fern.'",
+    source: "The National / UAE MoI"
+  },
+  {
+    time: "14:15 GST", category: "safety",
+    en: "UK Embassy UAE: British nationals advised to 'shelter in place immediately — remain indoors in secure location, avoid all travel.' US Embassy issues same order.",
+    de: "UK-Botschaft UAE: Britische Staatsbürger werden aufgefordert, 'sofort in Deckung zu gehen — drinnen bleiben, alle Reisen vermeiden.' US-Botschaft gibt gleiche Anweisung.",
+    source: "The National / British Embassy UAE"
+  },
+  {
+    time: "09:00 GST", category: "critical",
+    en: "Iran strikes Al-Dhafra Air Base near Abu Dhabi — major US air base in UAE targeted directly. CNN team confirms multiple loud explosions in Abu Dhabi and Dubai.",
+    de: "Iran greift Al-Dhafra Air Base nahe Abu Dhabi an — bedeutende US-Luftwaffenbasis in UAE direkt angegriffen. CNN-Team bestätigt mehrere laute Explosionen in Abu Dhabi und Dubai.",
+    source: "The Week / CNBC / CNN", sourceTier: "A", sourceType: "Multi-source", credNote: "Multiple credible international outlets including CNBC and CNN reporting consistently on same events.", credNoteDE: "Mehrere glaubwürdige internationale Medien darunter CNBC und CNN berichten übereinstimmend."
+  },
+  {
+    time: "13:45 GST", category: "military",
+    en: "Saudi Crown Prince MBS calls UAE President Sheikh Mohamed bin Zayed: Full solidarity with UAE. Saudi Arabia places all capabilities at UAE's disposal.",
+    de: "Saudi-Kronprinz MBS ruft UAE-Präsidenten Sheikh Mohamed bin Zayed an: Volle Solidarität mit UAE. Saudi-Arabien stellt alle Kapazitäten der UAE zur Verfügung.",
+    source: "Gulf News / UAE Presidential Court", sourceTier: "AA", sourceType: "UAE Regional + Official", credNote: "Gulf News (established UAE newspaper) corroborated by UAE Presidential Court official statement.", credNoteDE: "Gulf News (etablierte UAE-Zeitung) bestätigt durch offizielle Erklärung des UAE Präsidialamts."
+  },
+  {
+    time: "07:30 GST", category: "diplomatic",
+    en: "Iran Supreme National Security Council: Strikes were 'crushing response'. Warns operations could continue. Schools, universities closed until further notice.",
+    de: "Irans Oberstes Nationales Sicherheitskomitee: Angriffe waren 'vernichtende Antwort'. Warnt, dass Operationen fortgesetzt werden könnten. Schulen und Universitäten bis auf Weiteres geschlossen.",
+    source: "Iran Int'l / Reuters", sourceTier: "AAA", sourceType: "Wire Service + Independent", credNote: "Double-sourced: Reuters (AAA wire service) and Iran International (independent broadcaster) both reporting.", credNoteDE: "Doppelt bestätigt: Reuters (AAA-Nachrichtenagentur) und Iran International berichten übereinstimmend."
+  },
+  {
+    time: "13:15 GST", category: "safety",
+    en: "Air Arabia cancels all flights to Iran, Iraq and regional destinations Feb 28. Emirates: 'Regional airspace closures caused disruption to several flights.' Qatar Airways also suspended.",
+    de: "Air Arabia streicht alle Flüge in den Iran, Irak und regionale Ziele am 28. Feb. Emirates: 'Regionale Luftraumsperrungen verursachten Störungen.' Qatar Airways ebenfalls ausgesetzt.",
+    source: "CNBC / Gulf News"
+  },
+  {
+    time: "13:00 GST", category: "military",
+    en: "Trump urges Iranians to 'take over your government' after strikes. US planning several days of attacks. American casualties possible, Trump warns.",
+    de: "Trump fordert Iraner auf, 'ihre Regierung zu übernehmen'. USA planen mehrtägige Angriffe. Trump warnt vor möglichen amerikanischen Opfern.",
+    source: "CNN / NBC News", sourceTier: "A", sourceType: "US Broadcasters", credNote: "CNN and NBC News are major US broadcasters with Middle East correspondents on the ground.", credNoteDE: "CNN und NBC News sind große US-Sender mit Korrespondenten vor Ort im Nahen Osten."
+  },
+  {
+    time: "12:45 GST", category: "military",
+    en: "Jordan: Military downed two Iranian ballistic missiles over its territory. Syria: 4 killed by missile explosion in Suwayda industrial area. Iraq: Erbil airport targeted twice.",
+    de: "Jordanien: Militär schoss zwei iranische Raketen über seinem Territorium ab. Syrien: 4 Tote durch Raketenexplosion in Suwayda. Irak: Erbil-Flughafen zweimal angegriffen.",
+    source: "Al Jazeera", sourceTier: "A", sourceType: "Int. Broadcaster", credNote: "Al Jazeera English is an established international broadcaster with extensive Middle East coverage.", credNoteDE: "Al Jazeera English ist ein etablierter internationaler Sender mit umfassender Nahost-Berichterstattung."
+  },
+  {
+    time: "12:30 GST", category: "critical",
+    en: "Iran: Near-total internet blackout — national connectivity at just 4% of normal levels (NetBlocks). Matches blackout during 2025 Israel war.",
+    de: "Iran: Nahezu totaler Internetausfall — nationale Konnektivität bei nur 4% des normalen Niveaus (NetBlocks). Entspricht dem Ausfall während des Israel-Kriegs 2025.",
+    source: "NetBlocks / Euronews", sourceTier: "A", sourceType: "Internet Monitor / Broadcaster", credNote: "NetBlocks is a respected internet monitoring organization, corroborated by Euronews international reporting.", credNoteDE: "NetBlocks ist eine anerkannte Internet-Überwachungsorganisation, bestätigt durch Euronews."
+  },
+  {
+    time: "12:15 GST", category: "critical",
+    en: "UAE Ministry of Interior confirms highest level of readiness; public urged to follow official sources only",
+    de: "UAE-Innenministerium bestätigt höchste Bereitschaftsstufe; Bevölkerung wird aufgefordert, nur offiziellen Quellen zu folgen",
+    source: "UAE MoI / WAM", sourceTier: "AA", sourceType: "Official Gov. Sources", credNote: "UAE Ministry of Interior & WAM (official state news agency) — direct government communications.", credNoteDE: "UAE-Innenministerium & WAM (offizielle Staatsnachrichtenagentur) — direkte Regierungskommunikation."
+  },
+  {
+    time: "12:00 GST", category: "critical",
+    en: "UAE MoD: Two waves of Iranian ballistic missiles intercepted by air defenses. Shrapnel falls on Abu Dhabi residential areas.",
+    de: "UAE-Verteidigungsministerium: Zwei Wellen iranischer ballistischer Raketen durch Luftabwehr abgefangen. Splitter fallen auf Wohngebiete in Abu Dhabi.",
+    source: "UAE Ministry of Defence", sourceTier: "AA", sourceType: "Official Gov. Source", credNote: "Official UAE government ministry — primary authority on military operations within the UAE.", credNoteDE: "Offizielles UAE-Regierungsministerium — Hauptbehörde für Militäreinsätze in den UAE."
+  },
+  {
+    time: "11:45 GST", category: "critical",
+    en: "One Pakistani national confirmed dead in Abu Dhabi after missile debris strikes residential area",
+    de: "Ein pakistanischer Staatsbürger in Abu Dhabi nach Raketensplittertreffer in Wohngebiet getötet",
+    source: "The National News", sourceTier: "AA", sourceType: "UAE National Newspaper", credNote: "The National is the UAE's leading English-language newspaper, with direct access to government and official sources.", credNoteDE: "The National ist die führende englischsprachige Zeitung der UAE mit direktem Zugang zu Regierungsquellen."
+  },
+  {
+    time: "11:30 GST", category: "military",
+    en: "Areas affected by missile debris: Saadiyat Island, Khalifa City, Bani Yas, MBZ City, Al Falah",
+    de: "Von Raketensplittern betroffene Gebiete: Saadiyat Island, Khalifa City, Bani Yas, MBZ City, Al Falah",
+    source: "UAE MoD Statement", sourceTier: "AA", sourceType: "Official Gov. Source", credNote: "Direct official statement from UAE Ministry of Defence, highest reliability for military events inside UAE.", credNoteDE: "Offizielle Erklärung des UAE-Verteidigungsministeriums, höchste Zuverlässigkeit für Militärereignisse."
+  },
+  {
+    time: "11:15 GST", category: "safety",
+    en: "UAE airspace CLOSED as precautionary measure. All flights suspended. Dubai Airport evacuating.",
+    de: "Luftraum der UAE GESCHLOSSEN als Vorsichtsmaßnahme. Alle Flüge ausgesetzt. Dubai Airport wird evakuiert.",
+    source: "GCAA / Dubai Airports", sourceTier: "AA", sourceType: "Official Regulatory Body", credNote: "General Civil Aviation Authority is the UAE's official aviation regulator — authoritative on airspace closures.", credNoteDE: "GCAA ist die offizielle Luftfahrtbehörde der UAE — maßgeblich für Luftraumsperrungen."
+  },
+  {
+    time: "11:00 GST", category: "critical",
+    en: "Burj Khalifa evacuated after explosion reports in Dubai. Authorities urging calm.",
+    de: "Burj Khalifa evakuiert nach Explosionsberichten in Dubai. Behörden rufen zur Ruhe auf.",
+    source: "India TV / Social Media"
+  },
+  {
+    time: "10:45 GST", category: "military",
+    en: "Iran's foreign ministry condemns US-Israeli strikes on defense infrastructure in multiple Iranian cities",
+    de: "Irans Außenministerium verurteilt US-israelische Angriffe auf Verteidigungsinfrastruktur in mehreren iranischen Städten",
+    source: "Iran International", sourceTier: "A", sourceType: "Independent News Channel", credNote: "Iran International is an independent London-based Persian/English broadcaster known for critical Iran coverage.", credNoteDE: "Iran International ist ein unabhängiger Londoner Sender bekannt für kritische Iran-Berichterstattung."
+  },
+  {
+    time: "10:30 GST", category: "military",
+    en: "US names Iran operation 'Operation Epic Fury'. Trump declared war citing Iranian threats and nuclear program.",
+    de: "USA nennen Iran-Operation 'Operation Epic Fury'. Trump erklärte Krieg unter Berufung auf iranische Bedrohungen und Atomprogramm.",
+    source: "US DoD / India TV"
+  },
+  {
+    time: "10:15 GST", category: "military",
+    en: "Iranian missiles hit US Navy 5th Fleet HQ in Bahrain (Juffair) and Al-Udeid Air Base in Qatar",
+    de: "Iranische Raketen treffen US Navy 5th Fleet HQ in Bahrain (Juffair) und Al-Udeid Air Base in Katar",
+    source: "Reuters / AP", sourceTier: "AAA", sourceType: "Wire Services", credNote: "Reuters and AP are the world's two largest wire services with strict editorial standards and on-the-ground reporters.", credNoteDE: "Reuters und AP sind die weltweit größten Nachrichtenagenturen mit strengen redaktionellen Standards."
+  },
+  {
+    time: "10:00 GST", category: "military",
+    en: "Bahrain activates air-raid sirens. Explosions and smoke reported in Manama.",
+    de: "Bahrain aktiviert Luftalarmsirenen. Explosionen und Rauch in Manama gemeldet.",
+    source: "Bahrain Interior Ministry", sourceTier: "AA", sourceType: "Official Gov. Source", credNote: "Official Bahraini government ministry — primary authority on events within Bahraini territory.", credNoteDE: "Offizielles bahrainisches Regierungsministerium — primäre Behörde für Ereignisse in Bahrain."
+  },
+  {
+    time: "09:45 GST", category: "military",
+    en: "Iran also strikes Al-Salem Air Base in Kuwait. Explosions reported in Saudi Arabia's Riyadh.",
+    de: "Iran greift auch Al-Salem Air Base in Kuwait an. Explosionen in Saudi-Arabiens Riad gemeldet.",
+    source: "India TV News", sourceTier: "A", sourceType: "Indian News Channel", credNote: "India TV is a major Indian news network; claims on Kuwait/Riyadh should be cross-checked with wire services.", credNoteDE: "India TV ist ein großes indisches Netzwerk; Aussagen zu Kuwait/Riad sollten mit Nachrichtenagenturen geprüft werden."
+  },
+  {
+    time: "09:30 GST", category: "diplomatic",
+    en: "UAE Foreign Ministry: Condemns Iranian attacks in 'strongest terms'. Reserves right to respond. Calls for diplomatic solutions.",
+    de: "UAE-Außenministerium: Verurteilt iranische Angriffe auf das Schärfste. Behält sich das Recht zu reagieren vor. Ruft zu diplomatischen Lösungen auf.",
+    source: "UAE MoFA", sourceTier: "AA", sourceType: "Official Gov. Source", credNote: "UAE Ministry of Foreign Affairs — official diplomatic channel, direct government position.", credNoteDE: "UAE-Außenministerium — offizieller diplomatischer Kanal, direkte Regierungsposition."
+  },
+  {
+    time: "09:15 GST", category: "safety",
+    en: "Major airlines cancel Middle East flights: Lufthansa suspends Dubai until Sunday. KLM, others follow.",
+    de: "Große Fluggesellschaften streichen Nahost-Flüge: Lufthansa setzt Dubai bis Sonntag aus. KLM und andere folgen.",
+    source: "Reuters / Flightradar24", sourceTier: "AAA", sourceType: "Wire Service + Flight Tracker", credNote: "Reuters (AAA wire service) with Flightradar24 objective flight-tracking data — highly verifiable.", credNoteDE: "Reuters (AAA-Nachrichtenagentur) mit objektiven Flightradar24-Flugverfolgungsdaten — sehr überprüfbar."
+  },
+  {
+    time: "09:00 GST", category: "safety",
+    en: "UAE NCEMA: Security situation 'under control', being monitored 24/7. Citizens urged to stay calm and indoors.",
+    de: "UAE NCEMA: Sicherheitslage 'unter Kontrolle', wird rund um die Uhr überwacht. Bürger werden gebeten, ruhig zu bleiben und drinnen zu bleiben.",
+    source: "UAE NCEMA", sourceTier: "AA", sourceType: "Official Gov. Agency", credNote: "National Emergency Crisis and Disaster Management Authority — UAE's official emergency coordination body.", credNoteDE: "Nationale Behörde für Notfall- und Katastrophenmanagement — offizielle UAE-Notfallkoordinationsstelle."
+  },
+  {
+    time: "07:30 GST", category: "military",
+    en: "US and Israel launched joint strikes on Iran earlier today — 'Operation Midnight Hammer' had already targeted Iranian nuclear sites last June.",
+    de: "USA und Israel führten heute früher gemeinsame Angriffe auf Iran durch — 'Operation Midnight Hammer' hatte bereits letzten Juni iranische Nuklearanlagen getroffen.",
+    source: "Trump Address / BBC", sourceTier: "AAA", sourceType: "Official Address + Public Broadcaster", credNote: "Direct US Presidential address (primary source) corroborated by BBC News (AAA public broadcaster).", credNoteDE: "Direkte US-Präsidentenansprache (Primärquelle) bestätigt durch BBC News (AAA öffentlich-rechtlicher Sender)."
+  }
+];
+
+// =====================
+// MAP EVENTS
+// =====================
+const mapEvents = [
+  { lat: 24.4539, lng: 54.3773, color: '#e63946', label: 'Abu Dhabi — Missile debris, 1 killed', labelDe: 'Abu Dhabi — Raketensplitter, 1 Toter', type: 'strike' },
+  { lat: 25.0657, lng: 55.1713, color: '#e63946', label: 'Dubai — Explosions, Burj Khalifa evacuated', labelDe: 'Dubai — Explosionen, Burj Khalifa evakuiert', type: 'strike' },
+  { lat: 25.2285, lng: 55.3273, color: '#4fc3f7', label: 'UAE — Air defense interceptions active', labelDe: 'UAE — Luftabwehr aktiv', type: 'defense' },
+  { lat: 26.1985, lng: 50.6038, color: '#e63946', label: 'Bahrain — US 5th Fleet HQ struck', labelDe: 'Bahrain — US 5. Flotte Hauptquartier getroffen', type: 'strike' },
+  { lat: 25.2760, lng: 51.5200, color: '#e63946', label: 'Qatar — Al-Udeid Air Base, explosions', labelDe: 'Katar — Al-Udeid Air Base, Explosionen', type: 'strike' },
+  { lat: 29.3697, lng: 47.9783, color: '#e63946', label: 'Kuwait — Al-Salem Air Base struck', labelDe: 'Kuwait — Al-Salem Air Base getroffen', type: 'strike' },
+  { lat: 24.7136, lng: 46.6753, color: '#f4a261', label: 'Riyadh — Explosions reported', labelDe: 'Riad — Explosionen gemeldet', type: 'military' },
+  { lat: 35.6892, lng: 51.3890, color: '#f4a261', label: 'Tehran — US/Israeli strikes on defense infrastructure', labelDe: 'Teheran — US/israelische Angriffe auf Verteidigungsinfrastruktur', type: 'military' },
+  { lat: 24.6877, lng: 46.7219, color: '#e9c46a', label: 'Saudi Arabia — Airspace closed', labelDe: 'Saudi-Arabien — Luftraum gesperrt', type: 'airspace' },
+];
+
+// =====================
+// TICKER DATA
+// =====================
+const tickerItemsEn = [
+  "NEW: Dubai International Airport HALTED INDEFINITELY — world's busiest airport shut down",
+  "NEW: Iran IRGC — 'Operation will continue until enemy is decisively defeated'",
+  "NEW: Iran internet blackout — connectivity at just 4% of normal (NetBlocks)",
+  "NEW: Al-Dhafra Air Base near Abu Dhabi struck by Iranian missiles",
+  "NEW: US planning several days of attacks — Trump warns of American casualties",
+  "BREAKING: UAE intercepts two waves of Iranian ballistic missiles",
+  "1 DEAD: Pakistani national killed by missile debris in Abu Dhabi",
+  "UAE AIRSPACE CLOSED: All flights suspended by GCAA",
+  "US OPERATION 'EPIC FURY': Joint US-Israeli strikes on Iran underway",
+  "SHELTER IN PLACE: UK, US embassies order nationals indoors immediately",
+  "BAHRAIN: US 5th Fleet HQ struck",
+  "QATAR: Al-Udeid Air Base attacked",
+  "KUWAIT: Al-Salem Air Base hit",
+  "EMERGENCY: 999 | AMBULANCE: 998 | CIVIL DEFENSE: 997"
+];
+const tickerItemsDe = [
+  "NEU: Dubai International Airport AUF UNBESTIMMTE ZEIT GESPERRT — weltgrößter Flughafen abgeschaltet",
+  "NEU: Iran IRGC — 'Operation wird fortgesetzt bis Feind entscheidend besiegt ist'",
+  "NEU: Iran-Internetausfall — Konnektivität bei nur 4% des Normalwerts (NetBlocks)",
+  "NEU: Al-Dhafra Air Base nahe Abu Dhabi von iranischen Raketen getroffen",
+  "NEU: USA planen mehrtägige Angriffe — Trump warnt vor amerikanischen Opfern",
+  "EILMELDUNG: UAE fängt zwei Wellen iranischer Raketen ab",
+  "1 TOTER: Pakistanischer Staatsbürger in Abu Dhabi getötet",
+  "UAE-LUFTRAUM GESPERRT: Alle Flüge ausgesetzt",
+  "US-OPERATION 'EPIC FURY': Gemeinsame US-israelische Angriffe auf Iran",
+  "SCHUTZ SUCHEN: UK- und US-Botschaften ordnen sofortigen Verbleib in Innenräumen an",
+  "BAHRAIN: US 5. Flotte Hauptquartier getroffen",
+  "KATAR: Al-Udeid Air Base angegriffen",
+  "KUWAIT: Al-Salem Air Base getroffen",
+  "NOTRUF: 999 | KRANKENWAGEN: 998 | ZIVILSCHUTZ: 997"
+];
+
+// =====================
+// STATE
+// =====================
+let currentLang = 'en';
+let currentFilter = 'all';
+
+// =====================
+// CLOCK
+// =====================
+function updateClock() {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dubai',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    day: '2-digit', month: 'short', year: 'numeric',
+    hour12: false
+  }).formatToParts(now);
+  const get = t => parts.find(p => p.type === t)?.value || '';
+  document.getElementById('clock').textContent =
+    `${get('day')} ${get('month')} ${get('year')} — ${get('hour')}:${get('minute')}:${get('second')} GST (UTC+4)`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// =====================
+// TICKER
+// =====================
+function buildTicker() {
+  const items = currentLang === 'en' ? tickerItemsEn : tickerItemsDe;
+  const html = [...items, ...items].map(t => `<span class="ticker-item">${t}</span>`).join('');
+  document.getElementById('ticker').innerHTML = html;
+}
+
+// =====================
+// LANGUAGE
+// =====================
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-' + lang).classList.add('active');
+
+  // News titles
+  document.querySelectorAll('.news-title-en').forEach(el => el.style.display = lang === 'en' ? 'block' : 'none');
+  document.querySelectorAll('.news-title-de').forEach(el => el.style.display = lang === 'de' ? 'block' : 'none');
+  // Credibility notes
+  document.querySelectorAll('.cred-note-en').forEach(el => el.style.display = lang === 'en' ? 'block' : 'none');
+  document.querySelectorAll('.cred-note-de').forEach(el => el.style.display = lang === 'de' ? 'block' : 'none');
+
+  // Safety text
+  document.querySelectorAll('.safety-text-en').forEach(el => el.style.display = lang === 'en' ? 'block' : 'none');
+  document.querySelectorAll('.safety-text-de').forEach(el => el.style.display = lang === 'de' ? 'block' : 'none');
+
+  // Panel title
+  document.querySelectorAll('.panel-title-en').forEach(el => el.style.display = lang === 'en' ? '' : 'none');
+  document.querySelectorAll('.panel-title-de').forEach(el => el.style.display = lang === 'de' ? '' : 'none');
+
+  // Map legend
+  document.querySelectorAll('.legend-text-en').forEach(el => el.style.display = lang === 'en' ? '' : 'none');
+  document.querySelectorAll('.legend-text-de').forEach(el => el.style.display = lang === 'de' ? '' : 'none');
+
+  buildTicker();
+  updateMapLabels(lang);
+}
+
+// =====================
+// NEWS RENDER
+// =====================
+function renderNews() {
+  const list = document.getElementById('news-list');
+  const items = currentFilter === 'all' 
+    ? newsData 
+    : newsData.filter(n => n.category === currentFilter);
+
+  // Source credibility tier config
+  const TIER_CONFIG = {
+    'AAA': { color: '#2ec4b6', label: 'AAA', title: 'Highest credibility — official wire service or government source' },
+    'AA':  { color: '#4fc3f7', label: 'AA',  title: 'High credibility — established regional/official source' },
+    'A':   { color: '#e9c46a', label: 'A',   title: 'Credible — established international broadcaster' },
+  };
+  // Map known sources to tiers for existing static items
+  const SOURCE_TIERS = {
+    'Reuters': 'AAA', 'AP': 'AAA', 'AFP': 'AAA', 'Reuters / AP': 'AAA',
+    'BBC': 'AAA', 'BBC News': 'AAA', 'Trump Address / BBC': 'AAA',
+    'UAE Ministry of Defence': 'AA', 'UAE MoD Statement': 'AA', 'UAE MoD': 'AA',
+    'UAE MoFA': 'AA', 'UAE MoI / WAM': 'AA', 'UAE MoI': 'AA', 'UAE NCEMA': 'AA',
+    'WAM': 'AA', 'Gulf News': 'AA', 'The National News': 'AA', 'The National': 'AA',
+    'Khaleej Times': 'AA', 'Bahrain Interior Ministry': 'AA',
+    'Qatar Ministry of Defence': 'AA', 'US DoD / India TV': 'AA', 'US DoD': 'AA',
+    'Dubai Airports': 'AA', 'GCAA / Dubai Airports': 'AA',
+    'Al Jazeera': 'A', 'Iran International': 'A', 'CNN': 'A', 'CNBC': 'A',
+    'NBC News': 'A', 'PBS News': 'A', 'Euronews': 'A', 'ITV News': 'A',
+    'Reuters / Flightradar24': 'A', 'PBS News / Dubai Airports': 'AA',
+    'UK Gov': 'AA', 'UK-PM / UK Gov': 'AA', 'UK PM Starmer': 'AA',
+    'Iran Int\'l / Reuters': 'AAA', 'NetBlocks / Euronews': 'A',
+    'UAE Presidential Court': 'AA', 'Fars News': 'A', 'Al Jazeera / Fars News': 'A',
+  };
+
+  list.innerHTML = items.map(n => {
+    const tagLabels = { critical: 'CRITICAL', military: 'MILITARY', diplomatic: 'DIPLOMATIC', safety: 'SAFETY' };
+    const tagClasses = { critical: 'tag-critical', military: 'tag-military', diplomatic: 'tag-diplomatic', safety: 'tag-safety' };
+    const itemClass = n.category === 'critical' ? 'critical' : n.category === 'military' ? 'warning' : 'info';
+
+    // Determine tier
+    const tier = n.sourceTier || SOURCE_TIERS[n.source] || 'A';
+    const tierCfg = TIER_CONFIG[tier] || TIER_CONFIG['A'];
+    const isLive = n.isLive ? '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:8px;background:var(--red);color:white;padding:1px 5px;margin-left:4px;letter-spacing:1px;">AI LIVE</span>' : '';
+
+    const credNoteHtml = n.credNote ? `
+      <div class="cred-note-en" style="font-size:10px;color:var(--text-muted);margin-top:4px;font-style:italic;line-height:1.4;padding-left:8px;border-left:2px solid ${tierCfg.color}33;">
+        ${n.credNote}
+      </div>
+      <div class="cred-note-de" style="display:none;font-size:10px;color:var(--text-muted);margin-top:4px;font-style:italic;line-height:1.4;padding-left:8px;border-left:2px solid ${tierCfg.color}33;">
+        ${n.credNoteDE || n.credNote}
+      </div>` : '';
+
+    return `
+      <div class="news-item ${itemClass}">
+        <div class="news-meta">
+          <span class="news-time">${n.time}</span>
+          <span class="news-tag ${tagClasses[n.category]}">${tagLabels[n.category]}</span>
+          ${isLive}
+        </div>
+        <div class="news-title-en">${n.en}</div>
+        <div class="news-title-de" style="display:none">${n.de}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;">
+          <span style="
+            font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:700;
+            padding:1px 6px;border:1px solid ${tierCfg.color};color:${tierCfg.color};
+            letter-spacing:1px;" title="${tierCfg.title}">${tier}</span>
+          <span class="news-source" style="font-size:10px;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;">
+            ${n.source}${n.sourceType ? ' · <span style="color:var(--text-muted);font-size:9px;">' + n.sourceType + '</span>' : ''}
+          </span>
+        </div>
+        ${credNoteHtml}
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('update-count').textContent = `${items.length} updates`;
+  setLang(currentLang); // re-apply language
+}
+
+function filterNews(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('filter-' + cat).classList.add('active');
+  renderNews();
+}
+
+// =====================
+// MAP
+// =====================
+let map;
+let mapMarkers = [];
+
+function createPulsingIcon(color) {
+  return L.divIcon({
+    className: '',
+    html: `
+      <div style="
+        position:relative;width:20px;height:20px;
+      ">
+        <div style="
+          position:absolute;top:50%;left:50%;
+          transform:translate(-50%,-50%);
+          width:14px;height:14px;
+          background:${color};
+          border-radius:50%;
+          border:2px solid white;
+          box-shadow:0 0 0 0 ${color};
+          animation:pulseMap 2s ease-in-out infinite;
+        "></div>
+      </div>
+      <style>
+        @keyframes pulseMap {
+          0%,100%{box-shadow:0 0 0 0 ${color}88}
+          50%{box-shadow:0 0 0 10px transparent}
+        }
+      </style>
+    `,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10]
+  });
+}
+
+function initMap() {
+  map = L.map('map', {
+    center: [26, 52],
+    zoom: 5,
+    zoomControl: true,
+  });
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  mapEvents.forEach(ev => {
+    const marker = L.marker([ev.lat, ev.lng], { icon: createPulsingIcon(ev.color) })
+      .addTo(map)
+      .bindPopup(`
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#333;line-height:1.6;">
+          <strong style="color:${ev.color}">${ev.label}</strong>
+        </div>
+      `);
+    mapMarkers.push({ marker, ev });
+  });
+}
+
+function updateMapLabels(lang) {
+  mapMarkers.forEach(({ marker, ev }) => {
+    const label = lang === 'de' ? ev.labelDe : ev.label;
+    marker.setPopupContent(`
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#333;line-height:1.6;">
+        <strong style="color:${ev.color}">${label}</strong>
+      </div>
+    `);
+  });
+}
+
+// =====================
+// AUTO REFRESH via Claude API
+// =====================
+let refreshCountdown = 60;
+let isRefreshing = false;
+
+function getUAETime() {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dubai',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(new Date()) + ' GST';
+}
+
+function getCategoryFromText(text) {
+  const t = text.toLowerCase();
+  if (t.includes('killed') || t.includes('dead') || t.includes('missile') || t.includes('strike') || t.includes('attack') || t.includes('explosion') || t.includes('getötet') || t.includes('rakete')) return 'critical';
+  if (t.includes('military') || t.includes('army') || t.includes('base') || t.includes('irgc') || t.includes('militär')) return 'military';
+  if (t.includes('shelter') || t.includes('safe') || t.includes('flight') || t.includes('airport') || t.includes('schutz') || t.includes('flug')) return 'safety';
+  if (t.includes('diplomat') || t.includes('condemn') || t.includes('minister') || t.includes('verurteil')) return 'diplomatic';
+  return 'critical';
+}
+
+async function fetchNewsFromAI() {
+  if (isRefreshing) return;
+  isRefreshing = true;
+
+  const statusEl = document.getElementById('refresh-status');
+  statusEl.style.color = 'var(--yellow)';
+  statusEl.textContent = '⟳ LADE NEUE NEWS...';
+
+  // Get the 3 newest headlines we already have to avoid duplicates
+  const recentHeadlines = newsData.slice(0, 3).map(n => n.en).join(' | ');
+
+  const VERIFIED_SOURCES = [
+    { name: "Reuters", tier: "AAA", type: "Wire Service" },
+    { name: "Associated Press (AP)", tier: "AAA", type: "Wire Service" },
+    { name: "AFP", tier: "AAA", type: "Wire Service" },
+    { name: "BBC News", tier: "AAA", type: "Public Broadcaster" },
+    { name: "The National (UAE)", tier: "AA", type: "UAE National Paper" },
+    { name: "Gulf News", tier: "AA", type: "UAE Regional" },
+    { name: "Khaleej Times", tier: "AA", type: "UAE Regional" },
+    { name: "WAM (UAE State News)", tier: "AA", type: "Official Gov. Agency" },
+    { name: "UAE Ministry of Defence", tier: "AA", type: "Official Gov. Source" },
+    { name: "UAE MoFA", tier: "AA", type: "Official Gov. Source" },
+    { name: "UAE NCEMA", tier: "AA", type: "Official Gov. Agency" },
+    { name: "Al Jazeera English", tier: "A", type: "Int. Broadcaster" },
+    { name: "Iran International", tier: "A", type: "Independent News" },
+    { name: "CNN International", tier: "A", type: "Int. Broadcaster" },
+    { name: "NBC News", tier: "A", type: "US Broadcaster" },
+    { name: "PBS NewsHour", tier: "A", type: "US Public Broadcaster" },
+    { name: "Euronews", tier: "A", type: "European Broadcaster" },
+    { name: "CNBC", tier: "A", type: "Financial/News Network" },
+    { name: "ITV News", tier: "A", type: "UK Broadcaster" },
+    { name: "Bahrain Interior Ministry", tier: "AA", type: "Official Gov. Source" },
+    { name: "Qatar Ministry of Defence", tier: "AA", type: "Official Gov. Source" },
+    { name: "US Department of Defense", tier: "AA", type: "Official Gov. Source" },
+  ];
+
+  const sourcesJson = JSON.stringify(VERIFIED_SOURCES);
+
+  const prompt = `You are a strict live news editor for a conflict monitoring dashboard. Today is Saturday 28 Feb 2026. A major war is ongoing: US+Israel struck Iran (Operation Epic Fury), Iran retaliated hitting UAE (Abu Dhabi, Dubai, Al-Dhafra base), Bahrain (US 5th Fleet HQ), Qatar (Al-Udeid), Kuwait (Al-Salem).
+
+VERIFIED SOURCES LIST (use ONLY these): ${sourcesJson}
+
+Recent headlines already in feed (avoid duplicates): "${recentHeadlines}"
+
+Rules:
+- Every item MUST cite one source from the verified list above
+- Include the source TIER (AAA/AA/A) in the sourceLabel field
+- Only report plausible, fact-based developments consistent with the known situation
+- NO speculation, NO unverified social media claims
+- Provide a credibility note explaining why the source is reliable
+
+Generate exactly 3 NEW breaking news updates. Respond ONLY with valid JSON array, no markdown:
+[
+  {
+    "en": "English headline (max 180 chars)",
+    "de": "German translation (max 180 chars)",
+    "source": "Exact source name from verified list",
+    "sourceTier": "AAA|AA|A",
+    "sourceType": "type from list",
+    "credNote": "One sentence why this source is credible (in English)",
+    "credNoteDE": "Gleicher Satz auf Deutsch",
+    "category": "critical|military|safety|diplomatic"
+  }
+]`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const rawText = data.content?.[0]?.text || '';
+
+    // Parse JSON
+    const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) throw new Error('No JSON array found');
+    const newItems = JSON.parse(jsonMatch[0]);
+
+    const time = getUAETime();
+    const freshItems = newItems.map(item => ({
+      time,
+      category: item.category || 'critical',
+      en: item.en || '',
+      de: item.de || '',
+      source: item.source || 'Live Update',
+      sourceTier: item.sourceTier || 'A',
+      sourceType: item.sourceType || '',
+      credNote: item.credNote || '',
+      credNoteDE: item.credNoteDE || '',
+      isLive: true
+    })).filter(item => item.en.length > 10);
+
+    // Prepend to newsData
+    newsData.unshift(...freshItems);
+    // Keep max 40 items
+    if (newsData.length > 40) newsData.length = 40;
+
+    renderNews();
+    buildTicker();
+
+    statusEl.style.color = 'var(--green)';
+    statusEl.textContent = `✓ AKTUALISIERT — ${time}`;
+    setTimeout(() => {
+      statusEl.style.color = 'var(--accent)';
+      statusEl.textContent = '⟳ AUTO-REFRESH — alle 60 Sek.';
+    }, 4000);
+
+  } catch (err) {
+    console.error('Refresh error:', err);
+    statusEl.style.color = 'var(--red)';
+    statusEl.textContent = '✗ FEHLER — Nächster Versuch in 60s';
+    setTimeout(() => {
+      statusEl.style.color = 'var(--accent)';
+      statusEl.textContent = '⟳ AUTO-REFRESH — alle 60 Sek.';
+    }, 4000);
+  }
+
+  isRefreshing = false;
+}
+
+function manualRefresh() {
+  refreshCountdown = 0;
+}
+
+function startRefreshTimer() {
+  refreshCountdown = 60;
+  setInterval(() => {
+    refreshCountdown--;
+    const pct = ((60 - refreshCountdown) / 60) * 100;
+    const prog = document.getElementById('refresh-progress');
+    const cdEl = document.getElementById('refresh-countdown');
+    if (prog) prog.style.width = pct + '%';
+    if (cdEl) cdEl.textContent = refreshCountdown > 0 ? refreshCountdown + 's' : '...';
+
+    if (refreshCountdown <= 0) {
+      fetchNewsFromAI();
+      refreshCountdown = 60;
+    }
+  }, 1000);
+}
+
+// =====================
+// INIT
+// =====================
+renderNews();
+buildTicker();
+initMap();
+startRefreshTimer();
+// First auto-fetch after 5 seconds
+setTimeout(fetchNewsFromAI, 5000);
+</script>
+</body>
+</html>

@@ -610,18 +610,6 @@
 // =====================
 const newsData = [
   {
-    time: "10:15 GST", category: "critical",
-    en: "Dubai International Airport halted indefinitely — world's busiest international airport shut down. Dubai World Central also closed.",
-    de: "Dubai International Airport auf unbestimmte Zeit geschlossen — weltgrößter Flughafen außer Betrieb. Dubai World Central ebenfalls gesperrt.",
-    source: "PBS News / Dubai Airports", sourceTier: "AA", sourceType: "Public Broadcaster / Official", credNote: "PBS NewsHour reporting corroborated by official Dubai Airports operator statement.", credNoteDE: "PBS NewsHour-Bericht bestätigt durch offizielle Erklärung des Dubai Airports Betreibers."
-  },
-  {
-    time: "10:00 GST", category: "diplomatic",
-    en: "UK PM Keir Starmer chairs emergency COBRA committee meeting. UK: 'We do not want to see further escalation into a wider regional conflict.'",
-    de: "UK-PM Starmer leitet Notfall-COBRA-Sitzung. UK: 'Wir wollen keine weitere Eskalation zu einem breiteren regionalen Konflikt.'",
-    source: "PBS News / UK Gov", sourceTier: "AA", sourceType: "Public Broadcaster / Official", credNote: "PBS NewsHour (US public broadcaster) and UK Government official statements — both high reliability.", credNoteDE: "PBS NewsHour (US-öffentlicher Sender) und offizielle UK-Regierungserklärungen — beide sehr zuverlässig."
-  },
-  {
     time: "14:50 GST", category: "military",
     en: "Iran IRGC: 'All Israeli and US military targets in the Middle East have been struck. This operation will continue relentlessly until the enemy is decisively defeated.'",
     de: "Iran IRGC: 'Alle israelischen und US-Militärziele im Nahen Osten wurden getroffen. Diese Operation wird unaufhaltsam fortgesetzt, bis der Feind entscheidend besiegt ist.'",
@@ -640,22 +628,10 @@ const newsData = [
     source: "The National / British Embassy UAE"
   },
   {
-    time: "09:00 GST", category: "critical",
-    en: "Iran strikes Al-Dhafra Air Base near Abu Dhabi — major US air base in UAE targeted directly. CNN team confirms multiple loud explosions in Abu Dhabi and Dubai.",
-    de: "Iran greift Al-Dhafra Air Base nahe Abu Dhabi an — bedeutende US-Luftwaffenbasis in UAE direkt angegriffen. CNN-Team bestätigt mehrere laute Explosionen in Abu Dhabi und Dubai.",
-    source: "The Week / CNBC / CNN", sourceTier: "A", sourceType: "Multi-source", credNote: "Multiple credible international outlets including CNBC and CNN reporting consistently on same events.", credNoteDE: "Mehrere glaubwürdige internationale Medien darunter CNBC und CNN berichten übereinstimmend."
-  },
-  {
     time: "13:45 GST", category: "military",
     en: "Saudi Crown Prince MBS calls UAE President Sheikh Mohamed bin Zayed: Full solidarity with UAE. Saudi Arabia places all capabilities at UAE's disposal.",
     de: "Saudi-Kronprinz MBS ruft UAE-Präsidenten Sheikh Mohamed bin Zayed an: Volle Solidarität mit UAE. Saudi-Arabien stellt alle Kapazitäten der UAE zur Verfügung.",
     source: "Gulf News / UAE Presidential Court", sourceTier: "AA", sourceType: "UAE Regional + Official", credNote: "Gulf News (established UAE newspaper) corroborated by UAE Presidential Court official statement.", credNoteDE: "Gulf News (etablierte UAE-Zeitung) bestätigt durch offizielle Erklärung des UAE Präsidialamts."
-  },
-  {
-    time: "07:30 GST", category: "diplomatic",
-    en: "Iran Supreme National Security Council: Strikes were 'crushing response'. Warns operations could continue. Schools, universities closed until further notice.",
-    de: "Irans Oberstes Nationales Sicherheitskomitee: Angriffe waren 'vernichtende Antwort'. Warnt, dass Operationen fortgesetzt werden könnten. Schulen und Universitäten bis auf Weiteres geschlossen.",
-    source: "Iran Int'l / Reuters", sourceTier: "AAA", sourceType: "Wire Service + Independent", credNote: "Double-sourced: Reuters (AAA wire service) and Iran International (independent broadcaster) both reporting.", credNoteDE: "Doppelt bestätigt: Reuters (AAA-Nachrichtenagentur) und Iran International berichten übereinstimmend."
   },
   {
     time: "13:15 GST", category: "safety",
@@ -730,10 +706,22 @@ const newsData = [
     source: "US DoD / India TV"
   },
   {
+    time: "10:15 GST", category: "critical",
+    en: "Dubai International Airport halted indefinitely — world's busiest international airport shut down. Dubai World Central also closed.",
+    de: "Dubai International Airport auf unbestimmte Zeit geschlossen — weltgrößter Flughafen außer Betrieb. Dubai World Central ebenfalls gesperrt.",
+    source: "PBS News / Dubai Airports", sourceTier: "AA", sourceType: "Public Broadcaster / Official", credNote: "PBS NewsHour reporting corroborated by official Dubai Airports operator statement.", credNoteDE: "PBS NewsHour-Bericht bestätigt durch offizielle Erklärung des Dubai Airports Betreibers."
+  },
+  {
     time: "10:15 GST", category: "military",
     en: "Iranian missiles hit US Navy 5th Fleet HQ in Bahrain (Juffair) and Al-Udeid Air Base in Qatar",
     de: "Iranische Raketen treffen US Navy 5th Fleet HQ in Bahrain (Juffair) und Al-Udeid Air Base in Katar",
     source: "Reuters / AP", sourceTier: "AAA", sourceType: "Wire Services", credNote: "Reuters and AP are the world's two largest wire services with strict editorial standards and on-the-ground reporters.", credNoteDE: "Reuters und AP sind die weltweit größten Nachrichtenagenturen mit strengen redaktionellen Standards."
+  },
+  {
+    time: "10:00 GST", category: "diplomatic",
+    en: "UK PM Keir Starmer chairs emergency COBRA committee meeting. UK: 'We do not want to see further escalation into a wider regional conflict.'",
+    de: "UK-PM Starmer leitet Notfall-COBRA-Sitzung. UK: 'Wir wollen keine weitere Eskalation zu einem breiteren regionalen Konflikt.'",
+    source: "PBS News / UK Gov", sourceTier: "AA", sourceType: "Public Broadcaster / Official", credNote: "PBS NewsHour (US public broadcaster) and UK Government official statements — both high reliability.", credNoteDE: "PBS NewsHour (US-öffentlicher Sender) und offizielle UK-Regierungserklärungen — beide sehr zuverlässig."
   },
   {
     time: "10:00 GST", category: "military",
@@ -760,10 +748,22 @@ const newsData = [
     source: "Reuters / Flightradar24", sourceTier: "AAA", sourceType: "Wire Service + Flight Tracker", credNote: "Reuters (AAA wire service) with Flightradar24 objective flight-tracking data — highly verifiable.", credNoteDE: "Reuters (AAA-Nachrichtenagentur) mit objektiven Flightradar24-Flugverfolgungsdaten — sehr überprüfbar."
   },
   {
+    time: "09:00 GST", category: "critical",
+    en: "Iran strikes Al-Dhafra Air Base near Abu Dhabi — major US air base in UAE targeted directly. CNN team confirms multiple loud explosions in Abu Dhabi and Dubai.",
+    de: "Iran greift Al-Dhafra Air Base nahe Abu Dhabi an — bedeutende US-Luftwaffenbasis in UAE direkt angegriffen. CNN-Team bestätigt mehrere laute Explosionen in Abu Dhabi und Dubai.",
+    source: "The Week / CNBC / CNN", sourceTier: "A", sourceType: "Multi-source", credNote: "Multiple credible international outlets including CNBC and CNN reporting consistently on same events.", credNoteDE: "Mehrere glaubwürdige internationale Medien darunter CNBC und CNN berichten übereinstimmend."
+  },
+  {
     time: "09:00 GST", category: "safety",
     en: "UAE NCEMA: Security situation 'under control', being monitored 24/7. Citizens urged to stay calm and indoors.",
     de: "UAE NCEMA: Sicherheitslage 'unter Kontrolle', wird rund um die Uhr überwacht. Bürger werden gebeten, ruhig zu bleiben und drinnen zu bleiben.",
     source: "UAE NCEMA", sourceTier: "AA", sourceType: "Official Gov. Agency", credNote: "National Emergency Crisis and Disaster Management Authority — UAE's official emergency coordination body.", credNoteDE: "Nationale Behörde für Notfall- und Katastrophenmanagement — offizielle UAE-Notfallkoordinationsstelle."
+  },
+  {
+    time: "07:30 GST", category: "diplomatic",
+    en: "Iran Supreme National Security Council: Strikes were 'crushing response'. Warns operations could continue. Schools, universities closed until further notice.",
+    de: "Irans Oberstes Nationales Sicherheitskomitee: Angriffe waren 'vernichtende Antwort'. Warnt, dass Operationen fortgesetzt werden könnten. Schulen und Universitäten bis auf Weiteres geschlossen.",
+    source: "Iran Int'l / Reuters", sourceTier: "AAA", sourceType: "Wire Service + Independent", credNote: "Double-sourced: Reuters (AAA wire service) and Iran International (independent broadcaster) both reporting.", credNoteDE: "Doppelt bestätigt: Reuters (AAA-Nachrichtenagentur) und Iran International berichten übereinstimmend."
   },
   {
     time: "07:30 GST", category: "military",
@@ -777,15 +777,19 @@ const newsData = [
 // MAP EVENTS
 // =====================
 const mapEvents = [
-  { lat: 24.4539, lng: 54.3773, color: '#e63946', label: 'Abu Dhabi — Missile debris, 1 killed', labelDe: 'Abu Dhabi — Raketensplitter, 1 Toter', type: 'strike' },
-  { lat: 25.0657, lng: 55.1713, color: '#e63946', label: 'Dubai — Explosions, Burj Khalifa evacuated', labelDe: 'Dubai — Explosionen, Burj Khalifa evakuiert', type: 'strike' },
-  { lat: 25.2285, lng: 55.3273, color: '#4fc3f7', label: 'UAE — Air defense interceptions active', labelDe: 'UAE — Luftabwehr aktiv', type: 'defense' },
-  { lat: 26.1985, lng: 50.6038, color: '#e63946', label: 'Bahrain — US 5th Fleet HQ struck', labelDe: 'Bahrain — US 5. Flotte Hauptquartier getroffen', type: 'strike' },
-  { lat: 25.2760, lng: 51.5200, color: '#e63946', label: 'Qatar — Al-Udeid Air Base, explosions', labelDe: 'Katar — Al-Udeid Air Base, Explosionen', type: 'strike' },
-  { lat: 29.3697, lng: 47.9783, color: '#e63946', label: 'Kuwait — Al-Salem Air Base struck', labelDe: 'Kuwait — Al-Salem Air Base getroffen', type: 'strike' },
-  { lat: 24.7136, lng: 46.6753, color: '#f4a261', label: 'Riyadh — Explosions reported', labelDe: 'Riad — Explosionen gemeldet', type: 'military' },
-  { lat: 35.6892, lng: 51.3890, color: '#f4a261', label: 'Tehran — US/Israeli strikes on defense infrastructure', labelDe: 'Teheran — US/israelische Angriffe auf Verteidigungsinfrastruktur', type: 'military' },
-  { lat: 24.6877, lng: 46.7219, color: '#e9c46a', label: 'Saudi Arabia — Airspace closed', labelDe: 'Saudi-Arabien — Luftraum gesperrt', type: 'airspace' },
+  { lat: 24.4539, lng: 54.3773, color: '#e63946', label: 'Abu Dhabi — Missile Debris, 1 Killed', labelDe: 'Abu Dhabi — Missile Debris, 1 Killed', type: 'strike' },
+  { lat: 25.0657, lng: 55.1713, color: '#e63946', label: 'Dubai — Explosions, Burj Khalifa Evacuated', labelDe: 'Dubai — Explosions, Burj Khalifa Evacuated', type: 'strike' },
+  { lat: 25.2285, lng: 55.3273, color: '#4fc3f7', label: 'UAE — Air Defense Active, Interceptions Ongoing', labelDe: 'UAE — Air Defense Active', type: 'defense' },
+  { lat: 26.1985, lng: 50.6038, color: '#e63946', label: 'Bahrain — US 5th Fleet HQ Struck (Juffair)', labelDe: 'Bahrain — US 5th Fleet HQ Struck', type: 'strike' },
+  { lat: 25.2760, lng: 51.5200, color: '#e63946', label: 'Qatar — Al-Udeid Air Base Attacked', labelDe: 'Qatar — Al-Udeid Air Base Attacked', type: 'strike' },
+  { lat: 29.3697, lng: 47.9783, color: '#e63946', label: 'Kuwait — Al-Salem Air Base Struck', labelDe: 'Kuwait — Al-Salem Air Base Struck', type: 'strike' },
+  { lat: 24.7136, lng: 46.6753, color: '#f4a261', label: 'Riyadh, Saudi Arabia — Explosions Reported', labelDe: 'Riyadh, Saudi Arabia — Explosions Reported', type: 'military' },
+  { lat: 35.6892, lng: 51.3890, color: '#f4a261', label: 'Tehran, Iran — US/Israeli Strikes on Defense Infrastructure', labelDe: 'Tehran, Iran — US/Israeli Strikes', type: 'military' },
+  { lat: 31.7683, lng: 35.2137, color: '#f4a261', label: 'Israel — US/Israeli Joint Strike Origin, Missiles Incoming from Iran', labelDe: 'Israel — US/israelischer Angriff, iranische Raketen', type: 'military' },
+  { lat: 31.9454, lng: 35.9284, color: '#4fc3f7', label: 'Jordan — 2 Iranian Ballistic Missiles Intercepted', labelDe: 'Jordanien — 2 iranische Raketen abgefangen', type: 'defense' },
+  { lat: 36.2021, lng: 37.1343, color: '#f4a261', label: 'Suwayda, Syria — 4 Killed in Missile Strike', labelDe: 'Suwayda, Syrien — 4 Tote durch Raketenangriff', type: 'strike' },
+  { lat: 36.1901, lng: 44.0090, color: '#f4a261', label: 'Erbil, Iraq — Airport Targeted Twice by Drones', labelDe: 'Erbil, Irak — Flughafen zweimal angegriffen', type: 'strike' },
+  { lat: 24.6877, lng: 46.7219, color: '#e9c46a', label: 'Saudi Arabia — Airspace Closed', labelDe: 'Saudi Arabia — Airspace Closed', type: 'airspace' },
 ];
 
 // =====================
